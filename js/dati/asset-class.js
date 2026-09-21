@@ -51,6 +51,15 @@ export const ASSET_CLASS = {
     volatilita: 0.16,
     fonte: 'Prezzo dell\'oro in USD, World Gold Council 1971-2024 — consultata il 2026-09-21',
   },
+  // Categoria per i portafogli multi-asset già pronti (es. Vanguard LifeStrategy).
+  // Non è in CHIAVI_ASSET né nella matrice di correlazione: non è un'asset class
+  // simulabile in Monte Carlo, ma una combinazione di altre. Serve al catalogo ETF
+  // per classificare i prodotti che mescolano più asset class.
+  multiAsset: {
+    nome: 'Portafoglio multi-asset pronto',
+    descrizione: 'Un fondo che combina azioni e obbligazioni in un unico prodotto già bilanciato.',
+    tipo: 'multiAsset',
+  },
 };
 
 export const CHIAVI_ASSET = [
