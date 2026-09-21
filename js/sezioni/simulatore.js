@@ -3,6 +3,8 @@
 import { aggiornaStato } from '../stato.js';
 import { simula } from '../motore/montecarlo.js';
 import { PORTAFOGLI } from '../motore/portafogli.js';
+import { providerDaImpostazioni } from '../ai/provider.js';
+import { commento } from '../ai/funzioni.js';
 import { formattaEuro, formattaPercentuale } from '../ui/formato.js';
 import { fanChart } from '../ui/grafici.js';
 import { elemento, scheda, slider, conGlossario } from '../ui/componenti.js';
@@ -25,7 +27,7 @@ export function renderSimulatore(contenitore, stato) {
     'Simula 5.000 possibili percorsi del tuo portafoglio, al netto di costi, tasse italiane e inflazione.')));
 
   contenitore.append(pannelloParametri(parametri, stato));
-  contenitore.append(pannelloRisultato(parametri));
+  contenitore.append(pannelloRisultato(parametri, stato));
 }
 
 function pannelloParametri(parametri, stato) {
@@ -77,17 +79,23 @@ function selettorePortafoglio(parametri, stato) {
   return contenitore;
 }
 
+// Firma dell'ultima simulazione affidata al commento automatico: evita di
+// chiedere più volte il commento per lo stesso risultato durante i ridisegni.
+let firmaCommentata = null;
+
 function pulsanteSimula(parametri) {
   const pulsante = elemento('button', ['pulsante'], 'Esegui simulazione');
   pulsante.type = 'button';
   pulsante.addEventListener('click', () => {
     parametri.risultato = simula(parametri);
+    parametri.commento = null;
+    firmaCommentata = null;
     aggiornaStato({ simulazione: parametri });
   });
   return pulsante;
 }
 
-function pannelloRisultato(parametri) {
+function pannelloRisultato(parametri, stato) {
   if (!parametri.risultato) {
     return scheda('Risultato', elemento('p', ['avviso'], 'Imposta i parametri e premi "Esegui simulazione".'));
   }
@@ -114,7 +122,44 @@ function pannelloRisultato(parametri) {
   contenuto.append(elemento('p', ['avviso'], conGlossario(
     `La probabilità di finire sotto il totale versato è del ${formattaPercentuale(r.probabilitaPerdita, 0)}.`)));
 
+  const commentoAuto = pannelloCommentoAuto(parametri, stato);
+  if (commentoAuto) contenuto.append(commentoAuto);
+
   return scheda('Risultato', contenuto);
+}
+
+// Commento automatico del risultato, se la chiave API è configurata.
+// Richiede il commento una sola volta per ciascuna simulazione; se manca la
+// chiave non compare nulla.
+function pannelloCommentoAuto(parametri, stato) {
+  if (!stato.ai?.chiave) return null;
+  const r = parametri.risultato;
+  const contenuto = elemento('div');
+
+  if (parametri.commento) {
+    contenuto.append(elemento('p', [], parametri.commento));
+    return scheda('Commento dell\'agente', contenuto);
+  }
+
+  const firma = `${r.anni}:${Math.round(r.valoreFinale.p50)}:${Math.round(r.totaleVersato)}`;
+  const bolla = elemento('p', ['avviso'], 'L\'agente sta commentando il risultato…');
+  contenuto.append(bolla);
+
+  if (firmaCommentata !== firma) {
+    firmaCommentata = firma;
+    (async () => {
+      try {
+        const provider = providerDaImpostazioni(stato.ai);
+        const testo = await commento({ provider, stato });
+        parametri.commento = testo;
+        aggiornaStato({ simulazione: parametri });
+      } catch (errore) {
+        bolla.textContent = `Commento non disponibile: ${errore.message}`;
+      }
+    })();
+  }
+
+  return scheda('Commento dell\'agente', contenuto);
 }
 
 function riquadroNumero(titolo, valore, nota) {

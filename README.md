@@ -19,8 +19,7 @@ nessuna installazione.
 
 Il sito è una singola pagina con sette sezioni: Percorso guidato (cinque tappe
 di profilazione), Simulatore (Monte Carlo interattivo con fan chart), Portafogli
-modello, Catalogo ETF, Impara (enciclopedia), Agente AI e Impostazioni (queste
-ultime due arrivano con la fase 3).
+modello, Catalogo ETF, Impara (enciclopedia), Agente AI e Impostazioni.
 
 ## Test
 
@@ -36,11 +35,22 @@ dipendenze: il motore usa solo JavaScript ES a moduli nativi.
 Copia la cartella su un qualunque hosting statico (GitHub Pages, Netlify, un
 server web). I percorsi sono relativi e non ci sono variabili d'ambiente.
 
-## Chiave API
+## Chiave API e agente AI
 
 La chiave per l'agente AI è inserita dall'utente nelle impostazioni e salvata
 solo in `localStorage`, mai nel repository. Senza chiave il sito resta
 pienamente utilizzabile: solo le funzioni AI sono disattivate.
+
+Provider supportati: OpenAI, DeepSeek, Anthropic (Claude) e qualunque endpoint
+compatibile con il formato OpenAI (Groq, OpenRouter, Ollama locale). Le quattro
+funzioni dell'agente sono: tutor in chat, audit del portafoglio, commento
+automatico della simulazione e confronto tra strumenti. L'agente spiega,
+confronta e segnala i rischi; non formula raccomandazioni di acquisto o vendita,
+nné previsioni di prezzo.
+
+Nessun dato lascia il browser, con la sola eccezione del contesto (profilo,
+portafoglio, ultima simulazione) inviato al provider scelto quando usi una
+funzione dell'agente.
 
 ## Disclaimer
 
