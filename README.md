@@ -17,6 +17,11 @@ python -m http.server 8123
 poi apri http://localhost:8123/ nel browser. Serve solo i file: nessuna build,
 nessuna installazione.
 
+Il sito è una singola pagina con sette sezioni: Percorso guidato (cinque tappe
+di profilazione), Simulatore (Monte Carlo interattivo con fan chart), Portafogli
+modello, Catalogo ETF, Impara (enciclopedia), Agente AI e Impostazioni (queste
+ultime due arrivano con la fase 3).
+
 ## Test
 
 ```bash
