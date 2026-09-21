@@ -44,13 +44,19 @@ function barraAvanzamento(indice) {
 
 function tappaMotivo(risposte) {
   const contenuto = elemento('div');
+  const riquadroPerdita = elemento('div');
+
+  const aggiornaPerdita = () => {
+    riquadroPerdita.innerHTML = '';
+    riquadroPerdita.append(perditaPotereAcquisto(risposte.importoFermo ?? 10000, risposte.anniFermo ?? 3));
+  };
 
   const importoSlider = slider({
     id: 'importo-fermo',
     etichetta: 'Quanto hai fermo sul conto?',
     min: 0, max: 200000, passo: 500, unita: ' €',
     valore: risposte.importoFermo ?? 10000,
-    onChange: (v) => { risposte.importoFermo = v; aggiornaRisposte(risposte); },
+    onChange: (v) => { risposte.importoFermo = v; aggiornaPerdita(); },
   });
 
   const anniSlider = slider({
@@ -58,11 +64,11 @@ function tappaMotivo(risposte) {
     etichetta: 'Da quanti anni è fermo?',
     min: 0, max: 40, passo: 1, unita: ' anni',
     valore: risposte.anniFermo ?? 3,
-    onChange: (v) => { risposte.anniFermo = v; aggiornaRisposte(risposte); },
+    onChange: (v) => { risposte.anniFermo = v; aggiornaPerdita(); },
   });
 
-  contenuto.append(importoSlider, anniSlider);
-  contenuto.append(perditaPotereAcquisto(risposte.importoFermo ?? 10000, risposte.anniFermo ?? 3));
+  contenuto.append(importoSlider, anniSlider, riquadroPerdita);
+  aggiornaPerdita();
   contenuto.append(pulsante('Continua', [], () => {
     risposte.tappa = 1;
     aggiornaRisposte(risposte);
