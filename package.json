@@ -1,0 +1,10 @@
+{
+  "name": "investia",
+  "version": "0.1.0",
+  "description": "Simulatore didattico di investimento con agente AI",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/"
+  }
+}
