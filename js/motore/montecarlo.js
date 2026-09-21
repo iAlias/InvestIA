@@ -24,25 +24,14 @@ export function percentile(valoriOrdinati, frazione) {
 export function simula(parametri) {
   const {
     capitaleIniziale, versamentoMensile = 0, anni, allocazione,
-    terPortafoglio = 0, percorsi = PERCORSI_DEFAULT, seed = SEED_DEFAULT,
-    applicaImposte = true, applicaBollo = true,
+    percorsi = PERCORSI_DEFAULT, applicaImposte = true,
   } = parametri;
 
   verificaAllocazione(allocazione);
 
   const versamentoAnnuo = versamentoMensile * 12;
   const totaleVersato = capitaleIniziale + versamentoAnnuo * anni;
-  const aliquota = aliquotaMedia(allocazione);
-
-  const generatore = creaGeneratore(seed);
-  const normale = creaNormale(generatore);
-  const campiona = creaCampionatore(MATRICE_CORRELAZIONE, normale);
-
-  // Parametri log-normali per ciascuna asset class, calcolati una volta sola.
-  const parametriLog = CHIAVI_ASSET.map((chiave) =>
-    parametriLogNormali(ASSET_CLASS[chiave].rendimentoAtteso, ASSET_CLASS[chiave].volatilita));
-  const pesi = CHIAVI_ASSET.map((chiave) => allocazione[chiave] ?? 0);
-  const inflazioneLog = parametriLogNormali(INFLAZIONE.rendimentoAtteso, INFLAZIONE.volatilita);
+  const { percorsiDati, aliquota } = eseguiPercorsi(parametri);
 
   // valoriPerAnno[anno] raccoglie il valore netto di ogni percorso in quell'anno.
   const valoriPerAnno = Array.from({ length: anni + 1 }, () => new Array(percorsi));
@@ -51,47 +40,19 @@ export function simula(parametri) {
   let percorsiInPerdita = 0;
 
   for (let p = 0; p < percorsi; p++) {
-    let valore = capitaleIniziale;
-    let valoreLordo = capitaleIniziale;
-    let costoFiscale = capitaleIniziale;
-    let indicePrezzi = 1;
+    const dati = percorsiDati[p];
 
-    valoriPerAnno[0][p] = capitaleIniziale;
-
-    for (let anno = 1; anno <= anni; anno++) {
-      // I versamenti dell'anno entrano all'inizio del periodo.
-      valore += versamentoAnnuo;
-      valoreLordo += versamentoAnnuo;
-      costoFiscale += versamentoAnnuo;
-
-      const shock = campiona();
-      let rendimento = 0;
-      for (let i = 0; i < CHIAVI_ASSET.length; i++) {
-        if (pesi[i] === 0) continue;
-        rendimento += pesi[i] * rendimentoDaShock(parametriLog[i], shock[i]);
-      }
-
-      valore *= 1 + rendimento;
-      valoreLordo *= 1 + rendimento;
-      valore = applicaTer(valore, terPortafoglio);
-
-      if (applicaBollo) {
-        valore -= calcolaBollo(valore);
-      }
-
-      indicePrezzi *= 1 + rendimentoDaShock(inflazioneLog, normale());
-
-      valoriPerAnno[anno][p] = valore;
-    }
-
-    let valoreNetto = valore;
+    let valoreNetto = dati.valori[anni];
     if (applicaImposte) {
-      valoreNetto -= imposteSuPlusvalenza(valore, costoFiscale, aliquota);
-      valoriPerAnno[anni][p] = valoreNetto;
+      valoreNetto -= imposteSuPlusvalenza(dati.valori[anni], dati.costoFiscale, aliquota);
+      dati.valori[anni] = valoreNetto;
     }
 
-    finaliLordi[p] = valoreLordo;
-    finaliReali[p] = valoreNetto / indicePrezzi;
+    for (let anno = 0; anno <= anni; anno++) {
+      valoriPerAnno[anno][p] = dati.valori[anno];
+    }
+    finaliLordi[p] = dati.valoreLordo;
+    finaliReali[p] = valoreNetto / dati.indicePrezzi;
     if (valoreNetto < totaleVersato) percorsiInPerdita++;
   }
 
@@ -128,6 +89,85 @@ export function simula(parametri) {
     },
     probabilitaPerdita: percorsiInPerdita / percorsi,
   };
+}
+
+// Esegue i percorsi di mercato condivisi e restituisce, per ogni percorso,
+// l'andamento dei valori, il costo fiscale, il valore lordo e l'indice dei
+// prezzi. Il callback facoltativo `tassaAnnuale(valore, costoFiscale, anno)`
+// applica un'imposta ogni anno (usato dal confronto accumulazione/distribuzione);
+// deve restituire `{ valore, costoFiscale, imposta }`. Con lo stesso seed i
+// percorsi di mercato sono identici qualunque sia la politica fiscale, così la
+// differenza misurata fra due politiche è soltanto fiscale.
+export function eseguiPercorsi(parametri, tassaAnnuale = null) {
+  const {
+    capitaleIniziale, versamentoMensile = 0, anni, allocazione,
+    terPortafoglio = 0, percorsi = PERCORSI_DEFAULT, seed = SEED_DEFAULT,
+    applicaBollo = true,
+  } = parametri;
+
+  verificaAllocazione(allocazione);
+
+  const versamentoAnnuo = versamentoMensile * 12;
+  const aliquota = aliquotaMedia(allocazione);
+
+  const generatore = creaGeneratore(seed);
+  const normale = creaNormale(generatore);
+  const campiona = creaCampionatore(MATRICE_CORRELAZIONE, normale);
+
+  // Parametri log-normali per ciascuna asset class, calcolati una volta sola.
+  const parametriLog = CHIAVI_ASSET.map((chiave) =>
+    parametriLogNormali(ASSET_CLASS[chiave].rendimentoAtteso, ASSET_CLASS[chiave].volatilita));
+  const pesi = CHIAVI_ASSET.map((chiave) => allocazione[chiave] ?? 0);
+  const inflazioneLog = parametriLogNormali(INFLAZIONE.rendimentoAtteso, INFLAZIONE.volatilita);
+
+  const percorsiDati = [];
+
+  for (let p = 0; p < percorsi; p++) {
+    let valore = capitaleIniziale;
+    let valoreLordo = capitaleIniziale;
+    let costoFiscale = capitaleIniziale;
+    let indicePrezzi = 1;
+    let impostePagate = 0;
+
+    const valori = [capitaleIniziale];
+
+    for (let anno = 1; anno <= anni; anno++) {
+      // I versamenti dell'anno entrano all'inizio del periodo.
+      valore += versamentoAnnuo;
+      valoreLordo += versamentoAnnuo;
+      costoFiscale += versamentoAnnuo;
+
+      const shock = campiona();
+      let rendimento = 0;
+      for (let i = 0; i < CHIAVI_ASSET.length; i++) {
+        if (pesi[i] === 0) continue;
+        rendimento += pesi[i] * rendimentoDaShock(parametriLog[i], shock[i]);
+      }
+
+      valore *= 1 + rendimento;
+      valoreLordo *= 1 + rendimento;
+      valore = applicaTer(valore, terPortafoglio);
+
+      if (applicaBollo) {
+        valore -= calcolaBollo(valore);
+      }
+
+      if (tassaAnnuale) {
+        const esito = tassaAnnuale(valore, costoFiscale, anno);
+        valore = esito.valore;
+        costoFiscale = esito.costoFiscale;
+        impostePagate += esito.imposta;
+      }
+
+      indicePrezzi *= 1 + rendimentoDaShock(inflazioneLog, normale());
+
+      valori.push(valore);
+    }
+
+    percorsiDati.push({ valori, costoFiscale, valoreLordo, indicePrezzi, impostePagate });
+  }
+
+  return { percorsiDati, versamentoAnnuo, aliquota };
 }
 
 function verificaAllocazione(allocazione) {
