@@ -20,8 +20,21 @@ test('formattaPercentuale converte la frazione in percentuale', () => {
   assert.equal(formattaPercentuale(0.0022, 2), '0,22%');
 });
 
+test('formattaPercentuale gestisce percentuali superiori a 999% con separatore delle migliaia', () => {
+  assert.equal(formattaPercentuale(20.72), '2.072,0%');
+});
+
 test('formattaCompatto abbrevia le migliaia e i milioni', () => {
   assert.equal(formattaCompatto(950), '950');
   assert.equal(formattaCompatto(12500), '12,5 mila');
   assert.equal(formattaCompatto(3400000), '3,4 mln');
+});
+
+test('formattaCompatto gestisce i valori ai limiti', () => {
+  assert.equal(formattaCompatto(10000), '10,0 mila');
+  assert.equal(formattaCompatto(1000000), '1,0 mln');
+});
+
+test('formattaCompatto gestisce i valori negativi', () => {
+  assert.equal(formattaCompatto(-12500), '-12,5 mila');
 });

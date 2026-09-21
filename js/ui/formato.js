@@ -14,6 +14,7 @@ export function formattaEuro(valore, decimali = 0) {
 
 export function formattaPercentuale(frazione, decimali = 1) {
   const numero = new Intl.NumberFormat(LOCALE, {
+    useGrouping: true,
     minimumFractionDigits: decimali,
     maximumFractionDigits: decimali,
   }).format(frazione * 100);
