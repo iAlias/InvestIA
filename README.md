@@ -30,6 +30,16 @@ npm test
 Il comando esegue `node --test` su tutti i file di `test/`. Non serve installare
 dipendenze: il motore usa solo JavaScript ES a moduli nativi.
 
+Esiste anche un test end-to-end che apre la pagina in Chrome headless e simula
+il percorso guidato dall'inizio alla fine:
+
+```bash
+npm run test:e2e
+```
+
+Serve Chrome (o Edge) installato; se non lo trova, il test viene saltato. Utile
+per intercettare bug di interfaccia che i test sotto Node non vedono.
+
 ## Pubblicazione
 
 Copia la cartella su un qualunque hosting statico (GitHub Pages, Netlify, un

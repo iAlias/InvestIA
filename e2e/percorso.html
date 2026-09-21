@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <title>InvestIA e2e</title>
+  <link rel="stylesheet" href="../css/stile.css">
+</head>
+<body>
+  <header class="intestazione">
+    <div class="intestazione-interna">
+      <span class="logo" aria-hidden="true">InvestIA</span>
+      <button id="bottone-tema" class="pulsante-tema" type="button">Tema</button>
+    </div>
+  </header>
+
+  <nav class="navigazione" aria-label="Sezioni">
+    <button class="nav-voce attiva" data-sezione="percorso" type="button">Percorso</button>
+    <button class="nav-voce" data-sezione="simulatore" type="button">Simulatore</button>
+    <button class="nav-voce" data-sezione="portafogli" type="button">Portafogli</button>
+    <button class="nav-voce" data-sezione="catalogo" type="button">Catalogo</button>
+    <button class="nav-voce" data-sezione="impara" type="button">Impara</button>
+    <button class="nav-voce" data-sezione="agente" type="button">Agente AI</button>
+    <button class="nav-voce" data-sezione="impostazioni" type="button">Impostazioni</button>
+  </nav>
+
+  <main class="contenuto">
+    <section id="sezione-percorso" class="sezione attiva"></section>
+    <section id="sezione-simulatore" class="sezione"></section>
+    <section id="sezione-portafogli" class="sezione"></section>
+    <section id="sezione-catalogo" class="sezione"></section>
+    <section id="sezione-impara" class="sezione"></section>
+    <section id="sezione-agente" class="sezione"></section>
+    <section id="sezione-impostazioni" class="sezione"></section>
+  </main>
+
+  <div id="esito" style="position:fixed;top:0;left:0;background:#fff;color:#000;padding:8px;font-family:monospace;white-space:pre;z-index:9999">TEST</div>
+
+  <script>
+    window.__errori = [];
+    window.addEventListener('error', (e) => window.__errori.push('error: ' + e.message));
+    window.addEventListener('unhandledrejection', (e) => window.__errori.push('promise: ' + e.reason));
+  </script>
+  <script type="module" src="../js/app.js"></script>
+  <script type="module">
+    const esito = [];
+    const perc = document.getElementById('sezione-percorso');
+
+    const bottoni = () => [...perc.querySelectorAll('button.opzione')];
+    const trova = (testo) => [...perc.querySelectorAll('button')]
+      .find((b) => b.textContent.trim() === testo);
+    const contaDomande = () => perc.querySelectorAll('h3').length;
+
+    function clicca(testo) {
+      const b = trova(testo);
+      if (!b) { esito.push(`NON TROVATO: ${testo}`); return false; }
+      b.click();
+      return true;
+    }
+
+    function seleziona(testo) {
+      const b = bottoni().find((x) => x.textContent.trim() === testo);
+      if (!b) { esito.push(`OPZIONE NON TROVATA: ${testo}`); return false; }
+      b.click();
+      // Dopo il click, cerca la stessa opzione nel DOM ridisegnato.
+      const dopo = bottoni().find((x) => x.textContent.trim() === testo);
+      if (!dopo) { esito.push(`OPZIONE SPARITA DOPO IL CLICK: ${testo}`); return false; }
+      if (!dopo.classList.contains('scelta')) { esito.push(`NON SELEZIONATA: ${testo}`); return false; }
+      return true;
+    }
+
+    try {
+      // Tappa 1: motivo
+      esito.push(`opzioni iniziali: ${bottoni().length} (attese 0)`);
+      clicca('Continua');
+      esito.push(`tappa orizzonte, domande h3: ${contaDomande()} (attesa 1)`);
+
+      // Tappa 2: orizzonte
+      seleziona('Più di 10 anni');
+      esito.push(`dopo selezione orizzonte, opzioni: ${bottoni().length} (attese 4)`);
+      clicca('Continua');
+      esito.push(`tappa tolleranza, domande h3: ${contaDomande()} (attesa 1)`);
+
+      // Tappa 3: tolleranza
+      seleziona('Non tocco nulla e aspetto');
+      esito.push(`dopo selezione tolleranza, opzioni: ${bottoni().length} (attese 4)`);
+      clicca('Continua');
+      esito.push(`tappa capacita, domande h3: ${contaDomande()} (attese 3)`);
+      esito.push(`opzioni capacita: ${bottoni().length} (attese 12)`);
+
+      // Tappa 4: capacita — prima domanda
+      seleziona('Da 3 a 6 mesi di spese');
+      esito.push(`dopo fondo emergenza, opzioni: ${bottoni().length} (attese 12)`);
+      // seconda domanda — quella segnalata come non selezionabile
+      const okReddito = seleziona('Abbastanza variabile');
+      esito.push(`selezione stabilita reddito: ${okReddito ? 'OK' : 'FALLITA'}`);
+      esito.push(`dopo stabilita reddito, opzioni: ${bottoni().length} (attese 12)`);
+      // terza domanda
+      seleziona('No, nessuno');
+      esito.push(`dopo debiti, opzioni: ${bottoni().length} (attese 12)`);
+
+      const continua = trova('Continua');
+      esito.push(`Continua abilitato: ${continua && !continua.disabled}`);
+      clicca('Continua');
+      esito.push(`tappa risultato, contiene "Sei un profilo": ${perc.textContent.includes('Sei un profilo')}`);
+    } catch (e) {
+      esito.push(`ECCEZIONE: ${e.message}`);
+    }
+
+    esito.push('--- errori ---');
+    esito.push(...(window.__errori?.length ? window.__errori : ['nessuno']));
+    esito.push('HTML percorso: ' + perc.innerHTML.slice(0, 200));
+    document.getElementById('esito').textContent = 'RISULTATI\n' + esito.join('\n');
+  </script>
+</body>
+</html>

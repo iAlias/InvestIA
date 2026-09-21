@@ -25,7 +25,7 @@ export function renderPercorso(contenitore, stato) {
   } else if (tappa.id === 'risultato') {
     contenitore.append(tappaRisultato(risposte, stato));
   } else {
-    contenitore.append(tappaDomanda(risposte));
+    contenitore.append(tappaDomanda(tappa, risposte));
   }
 }
 
@@ -105,9 +105,8 @@ function inflazioneMedia(anni) {
   return disponibili.reduce((s, v) => s + v, 0) / disponibili.length;
 }
 
-function tappaDomanda(risposte) {
+function tappaDomanda(tappa, risposte) {
   const contenuto = elemento('div');
-  const tappa = TAPPE.find((t) => t.id === (risposte.tappa === 1 ? 'orizzonte' : risposte.tappa === 2 ? 'tolleranza' : 'capacita'));
 
   for (const domanda of tappa.domande) {
     const gruppo = elemento('div', ['opzioni']);

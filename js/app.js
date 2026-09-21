@@ -27,18 +27,24 @@ const SEZIONI = {
 
 let sezioneCorrente = 'percorso';
 
+// Disegna una sezione svuotandone prima il contenitore: senza questo, ogni
+// aggiornamento di stato aggiungerebbe una copia sotto quella esistente.
+function disegnaSezione(chiave) {
+  const contenitore = document.getElementById(`sezione-${chiave}`);
+  if (!contenitore) return;
+  contenitore.innerHTML = '';
+  SEZIONI[chiave](contenitore, leggiStato());
+}
+
 function cambiaSezione(chiave) {
   sezioneCorrente = chiave;
 
-  for (const [nome, render] of Object.entries(SEZIONI)) {
+  for (const nome of Object.keys(SEZIONI)) {
     const contenitore = document.getElementById(`sezione-${nome}`);
-    const attiva = nome === chiave;
-    contenitore.classList.toggle('attiva', attiva);
-    if (attiva) {
-      contenitore.innerHTML = '';
-      render(contenitore, leggiStato());
-    }
+    contenitore.classList.toggle('attiva', nome === chiave);
+    if (nome !== chiave) contenitore.innerHTML = '';
   }
+  disegnaSezione(chiave);
 
   for (const voce of document.querySelectorAll('.nav-voce')) {
     voce.classList.toggle('attiva', voce.dataset.sezione === chiave);
@@ -69,7 +75,7 @@ function inizializzaTema() {
 
 // Le sezioni si ridisegnano quando lo stato cambia, restando sulla sezione attiva.
 iscriviti(() => {
-  SEZIONI[sezioneCorrente](document.getElementById(`sezione-${sezioneCorrente}`), leggiStato());
+  disegnaSezione(sezioneCorrente);
 });
 
 registraGlossario(GLOSSARIO);
