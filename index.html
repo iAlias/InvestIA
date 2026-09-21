@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InvestIA — Capisci i tuoi risparmi</title>
+  <meta name="description" content="Simulatore didattico di investimento: scenari probabilistici, costi, tasse italiane e inflazione.">
+  <link rel="stylesheet" href="css/stile.css">
+</head>
+<body>
+  <header class="intestazione">
+    <div class="intestazione-interna">
+      <span class="logo" aria-hidden="true">InvestIA</span>
+      <button id="bottone-tema" class="pulsante-tema" type="button" aria-label="Cambia tema chiaro/scuro">Tema</button>
+    </div>
+  </header>
+
+  <nav class="navigazione" aria-label="Sezioni">
+    <button class="nav-voce attiva" data-sezione="percorso" type="button">Percorso</button>
+    <button class="nav-voce" data-sezione="simulatore" type="button">Simulatore</button>
+    <button class="nav-voce" data-sezione="portafogli" type="button">Portafogli</button>
+    <button class="nav-voce" data-sezione="catalogo" type="button">Catalogo</button>
+    <button class="nav-voce" data-sezione="impara" type="button">Impara</button>
+    <button class="nav-voce" data-sezione="agente" type="button">Agente AI</button>
+    <button class="nav-voce" data-sezione="impostazioni" type="button">Impostazioni</button>
+  </nav>
+
+  <main class="contenuto">
+    <section id="sezione-percorso" class="sezione attiva" aria-labelledby="titolo-percorso"></section>
+    <section id="sezione-simulatore" class="sezione" aria-labelledby="titolo-simulatore"></section>
+    <section id="sezione-portafogli" class="sezione" aria-labelledby="titolo-portafogli"></section>
+    <section id="sezione-catalogo" class="sezione" aria-labelledby="titolo-catalogo"></section>
+    <section id="sezione-impara" class="sezione" aria-labelledby="titolo-impara"></section>
+    <section id="sezione-agente" class="sezione" aria-labelledby="titolo-agente"></section>
+    <section id="sezione-impostazioni" class="sezione" aria-labelledby="titolo-impostazioni"></section>
+  </main>
+
+  <footer class="disclaimer">
+    <p>Strumento didattico e di simulazione, non consulenza finanziaria. I rendimenti passati non predicono quelli futuri; le simulazioni sono scenari, non previsioni.</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>
