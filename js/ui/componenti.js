@@ -64,6 +64,39 @@ export function pulsante(testo, classi = [], onClick) {
   return nodo;
 }
 
+// Elenco a discesa con etichetta.
+export function selettore({ id, etichetta, opzioni, valore, onChange }) {
+  const contenitore = elemento('div', ['campo']);
+  const label = elemento('label', ['campo-etichetta'], etichetta);
+  label.htmlFor = id;
+  const select = elemento('select');
+  select.id = id;
+  for (const opzione of opzioni) {
+    const voce = elemento('option', [], opzione.testo ?? opzione);
+    voce.value = opzione.valore ?? opzione;
+    if (voce.value === valore) voce.selected = true;
+    select.append(voce);
+  }
+  if (onChange) select.addEventListener('change', () => onChange(select.value));
+  contenitore.append(label, select);
+  return contenitore;
+}
+
+// Area di testo multilinea con etichetta.
+export function areaTesto({ id, etichetta, valore = '', righe = 6, segnaposto = '', onChange }) {
+  const contenitore = elemento('div', ['campo']);
+  const label = elemento('label', ['campo-etichetta'], etichetta);
+  label.htmlFor = id;
+  const textarea = elemento('textarea');
+  textarea.id = id;
+  textarea.rows = righe;
+  textarea.value = valore;
+  if (segnaposto) textarea.placeholder = segnaposto;
+  if (onChange) textarea.addEventListener('input', () => onChange(textarea.value));
+  contenitore.append(label, textarea);
+  return contenitore;
+}
+
 // Campo di testo con etichetta.
 export function campo({ id, etichetta, tipo = 'text', valore = '', onChange }) {
   const contenitore = elemento('div', ['campo']);

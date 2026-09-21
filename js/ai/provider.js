@@ -162,6 +162,16 @@ export function mappaEccezione(errore) {
   return 'Impossibile contattare il provider: controlla la connessione a internet.';
 }
 
+// Costruisce un provider a partire dall'oggetto impostazioni dell'utente.
+export function providerDaImpostazioni(ai) {
+  return creaProvider({
+    provider: ai.provider,
+    chiave: ai.chiave,
+    modello: ai.modello,
+    endpoint: ai.endpoint,
+  });
+}
+
 // Esegue una richiesta di verifica usando lo stesso trasporto del provider:
 // invia un messaggio minimo e considera riuscita la connessione se arriva
 // una risposta senza errori.

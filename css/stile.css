@@ -150,7 +150,7 @@ h2 { font-size: 1.4rem; margin: 0 0 0.3rem; }
 
 .campo { margin-bottom: 1rem; }
 .campo-etichetta { display: block; font-weight: 600; margin-bottom: 0.3rem; }
-.campo input {
+.campo input, .campo select, .campo textarea {
   width: 100%;
   padding: 0.55rem 0.7rem;
   border: 1px solid var(--bordo);
@@ -158,7 +158,24 @@ h2 { font-size: 1.4rem; margin: 0 0 0.3rem; }
   background: var(--sfondo);
   color: var(--testo);
   font-size: 1rem;
+  font-family: inherit;
 }
+.campo textarea { resize: vertical; }
+
+.esito { margin-top: 0.6rem; font-size: 0.95rem; }
+.esito.ok { color: var(--accento); }
+.esito.ko { color: var(--serie-negativa); }
+
+.chat { display: flex; flex-direction: column; gap: 0.6rem; margin: 1rem 0; }
+.messaggio { border-radius: 10px; padding: 0.7rem 0.9rem; max-width: 85%; white-space: pre-wrap; }
+.messaggio.utente { align-self: flex-end; background: var(--accento-chiaro); border: 1px solid var(--bordo); }
+.messaggio.assistente { align-self: flex-start; background: var(--sfondo-scheda); border: 1px solid var(--bordo); }
+.riga-input { display: flex; gap: 0.6rem; align-items: flex-end; }
+.riga-input .campo { flex: 1; margin-bottom: 0; }
+
+.linguette { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-bottom: 1rem; }
+.linguetta { background: transparent; border: 1px solid var(--bordo); border-radius: 8px; padding: 0.45rem 0.8rem; cursor: pointer; color: var(--testo-secondario); }
+.linguetta.attiva { border-color: var(--accento); color: var(--accento); background: var(--accento-chiaro); font-weight: 600; }
 
 .opzioni { display: grid; gap: 0.6rem; }
 .riga-pulsanti { display: flex; gap: 0.6rem; margin-top: 1.2rem; }
