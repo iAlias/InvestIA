@@ -1,5 +1,9 @@
 # InvestIA
 
+![Stack](https://img.shields.io/badge/stack-HTML%20%2F%20JS%2C%20nessuna%20build-e34f26)
+![Test](https://img.shields.io/badge/test-18-2a6e4e)
+![Stato](https://img.shields.io/badge/stato-non%20pubblicato-9c4330)
+
 Un simulatore didattico di investimento che spiega, senza vendere nulla, cosa
 succede ai risparmi se restano fermi in banca, quali alternative esistono e
 quanto rischio comportano. Simula scenari probabilistici, calcola il netto di
