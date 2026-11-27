@@ -1,5 +1,7 @@
 # InvestIA
 
+[![Offrimi un caffè](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/ialias)
+
 ![Stack](https://img.shields.io/badge/stack-HTML%20%2F%20JS%2C%20nessuna%20build-e34f26)
 ![Test](https://img.shields.io/badge/test-18-2a6e4e)
 ![Stato](https://img.shields.io/badge/stato-online-2a6e4e)
